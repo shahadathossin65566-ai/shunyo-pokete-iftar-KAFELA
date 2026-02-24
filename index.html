@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>শূন্য পকেটে ইফতার কাফেলা</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+html, body { margin:0; padding:0; height:100%; }
+#map { height:100%; width:100%; }
+
+.modal {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background:white; padding:16px; border-radius:8px;
+  box-shadow:0px 0px 8px rgba(0,0,0,0.4);
+  display:none; width:90%; max-width:350px; z-index:1001;
+}
+#overlay {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.4); display:none; z-index:1000;
+}
+.modal input, .modal textarea { width:100%; padding:8px; margin:6px 0; }
+.modal button { padding:8px 12px; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="overlay"></div>
+<div id="reportForm" class="modal">
+<h3>Report / Comment</h3>
+<input type="text" id="mosqueName" readonly placeholder="Mosque">
+<input type="text" id="iftarTime" placeholder="ইফতার সময় (e.g. 6:20 PM)">
+<input type="text" id="iftarFood" placeholder="কী ইফতার দিবে">
+<textarea id="comment" placeholder="Comment / Report"></textarea>
+<button onclick="sendReport()">Submit</button>
+<button onclick="closeForm()">Cancel</button>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+var map = L.map('map').setView([24.3730, 88.6047], 14);
+
+// Leaflet OpenStreetMap tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+attribution: 'Map data © OpenStreetMap contributors'
+}).addTo(map);
+
+// মসজিদের তালিকা
+var mosques = [
+    { name: "RU Central Mosque", lat:24.3695, lng:88.6026 },
+    { name: "RU Medical College Mosque", lat:24.3668, lng:88.6022 },
+    { name: "Shahid Smriti Jame Mosque", lat:24.3738, lng:88.6073 },
+    { name: "University Gate Mosque", lat:24.3720, lng:88.6008 },
+    { name: "Teacher’s Quarter Mosque", lat:24.3710, lng:88.6065 },
+    { name: "Kachari Bazar Mosque", lat:24.3799, lng:88.6055 },
+    { name: "Shaheb Bazar Mosque", lat:24.3725, lng:88.6050 },
+    { name: "Mirzapur Jame Mosque", lat:24.3670, lng:88.6090 },
+    { name: "Octroi Mor Mosque", lat:24.3740, lng:88.6145 },
+    { name: "Mirzapur Bazar Mosque", lat:24.3665, lng:88.6075 },
+    { name: "Octroi Bazar Jame Mosque", lat:24.3755, lng:88.6130 }
+];
+
+// Marker & Popup
+mosques.forEach(function(m) {
+    var marker = L.marker([m.lat, m.lng]).addTo(map);
+    marker.bindPopup(
+        `<strong>${m.name}</strong><br>`+
+        `ইফতার: Not reported<br>`+
+        `<button onclick="openReportForm('${m.name}')">Report / Comment</button>`
+    );
+});
+
+// Form control
+var currentMosque = "";
+function openReportForm(name){
+    currentMosque = name;
+    document.getElementById('mosqueName').value = name;
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('reportForm').style.display = 'block';
+}
+function closeForm(){
+    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('reportForm').style.display = 'none';
+}
+
+function sendReport(){
+    let name = document.getElementById('mosqueName').value;
+    let time = document.getElementById('iftarTime').value;
+    let food = document.getElementById('iftarFood').value;
+    let comment = document.getElementById('comment').value;
+
+    if(!time && !food && !comment){
+        alert("অনুগ্রহ করে কিছু লিখুন");
+        return;
+    }
+
+    // ফ্রি version: শুধু alert
+    alert("Report submitted!\nMosque: "+name+"\nTime: "+time+"\nFood: "+food+"\nComment: "+comment);
+
+    closeForm();
+}
+</script>
+
+</body>
+</html>
